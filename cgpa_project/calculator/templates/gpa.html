@@ -1,182 +1,201 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>GPA Calculator</title>
+    <title>GPA Dashboard</title>
 
     <style>
         body {
             font-family: Arial;
-            background-color: #f4f6f9;
-            padding: 20px;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
         }
 
-        h2, h3 {
-            color: #2c3e50;
+        .container {
+            width: 85%;
+            margin: auto;
+            padding-top: 20px;
         }
 
-        .profile-box {
-            background: #2c3e50;
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-
-        .logout-btn {
-            background: red;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 5px;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 10px;
-        }
-
-        form {
+        /* DASHBOARD TOP */
+        .dashboard {
             background: white;
             padding: 15px;
             border-radius: 10px;
+            margin-bottom: 20px;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            width: 320px;
+        }
+
+        .dashboard h2 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .dashboard p {
+            margin: 5px 0;
+        }
+
+        /* CALCULATOR MIDDLE */
+        .calculator {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
         }
 
         button {
-            background-color: #3498db;
+            padding: 10px;
+            background: #27ae60;
             color: white;
             border: none;
-            padding: 8px 15px;
             border-radius: 5px;
             cursor: pointer;
         }
 
         button:hover {
-            background-color: #2980b9;
+            background: #1e8449;
         }
 
         table {
-            margin-top: 20px;
-            border-collapse: collapse;
             width: 100%;
-            background: white;
+            border-collapse: collapse;
+            margin-top: 10px;
         }
 
-        th {
-            background-color: #3498db;
-            color: white;
-            padding: 10px;
+        table, th, td {
+            border: 1px solid #ddd;
         }
 
-        td {
+        th, td {
             padding: 10px;
             text-align: center;
         }
 
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-
-        .edit {
-            color: #27ae60;
-        }
-
-        .delete {
-            color: #e74c3c;
-        }
-
-        .gpa-box {
-            margin-top: 20px;
-            padding: 15px;
-            background: #2ecc71;
-            color: white;
-            font-size: 20px;
-            border-radius: 10px;
-            width: 250px;
-        }
-
-        .pdf-btn {
-            background: green;
-            color: white;
-            padding: 10px;
-            border-radius: 5px;
-            display: inline-block;
-            margin-top: 10px;
+        /* ACTION LINKS */
+        a {
             text-decoration: none;
+            color: #2980b9;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #1f618d;
+        }
+
+        /* BOTTOM BUTTONS */
+        .bottom {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bottom a button {
+            margin: 5px;
+            width: 160px;
+        }
+
+        .logout {
+            background: #e74c3c;
+        }
+
+        .logout:hover {
+            background: #c0392b;
+        }
+
+        .download {
+            background: #2980b9;
+        }
+
+        .download:hover {
+            background: #1f618d;
         }
     </style>
 </head>
 
 <body>
 
-<!-- STUDENT PROFILE -->
-<div class="profile-box">
-    <h3>Student Profile</h3>
+<div class="container">
 
-    <p><b>Name:</b> {{ name }}</p>
-    <p><b>Matric No:</b> {{ matric }}</p>
-    <p><b>Department:</b> {{ department }}</p>
-    <p><b>Programme:</b> {{ programme }}</p>
-    <p><b>Faculty:</b> {{ faculty }}</p>
-    <p><b>Level:</b> {{ level }}</p>
+    <!-- ================= DASHBOARD ================= -->
+    <div class="dashboard">
+        <h2>Student Dashboard</h2>
+
+        <p><strong>Name:</strong> {{ student.name|default:"Not available" }}</p>
+        <p><strong>Matric:</strong> {{ student.matric|default:"Not available" }}</p>
+        <p><strong>Faculty:</strong> {{ student.faculty|default:"Not available" }}</p>
+        <p><strong>Department:</strong> {{ student.department|default:"Not available" }}</p>
+        <p><strong>Programme:</strong> {{ student.programme|default:"Not available" }}</p>
+        <p><strong>Level:</strong> {{ student.level|default:"Not available" }}</p>
+    </div>
+
+    <!-- ================= GPA CALCULATOR ================= -->
+    <div class="calculator">
+        <h2>GPA Calculator</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="text" name="course_name" placeholder="Course Name" required>
+            <input type="number" name="score" placeholder="Score" required>
+            <input type="number" name="course_unit" placeholder="Course Unit" required>
+
+            <button type="submit">Add Course</button>
+        </form>
+
+        <h3>Course List</h3>
+
+        <table>
+            <tr>
+                <th>Course</th>
+                <th>Score</th>
+                <th>Unit</th>
+                <th>Grade Point</th>
+                <th>Action</th>
+            </tr>
+
+            {% for c in courses %}
+            <tr>
+                <td>{{ c.course_name }}</td>
+                <td>{{ c.score }}</td>
+                <td>{{ c.course_unit }}</td>
+                <td>{{ c.grade_point }}</td>
+                <td>
+                    <a href="{% url 'edit_course' c.id %}">Edit</a> |
+                    <a href="{% url 'delete_course' c.id %}" onclick="return confirm('Are you sure you want to delete this course?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No courses added yet</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Your GPA: {{ gpa|default:"0.00" }}</h3>
+    </div>
+
+    <!-- ================= BOTTOM BUTTONS ================= -->
+    <div class="bottom">
+
+        <a href="{% url 'download_pdf' %}">
+            <button class="download">Download Report</button>
+        </a>
+
+        <a href="{% url 'logout' %}">
+            <button class="logout">Logout</button>
+        </a>
+
+    </div>
 
 </div>
 
-<h2>GPA Calculator System</h2>
-
-<!-- ADD COURSE FORM -->
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Add Course</button>
-</form>
-
-<hr>
-
-<!-- COURSE TABLE -->
-<h3>Courses</h3>
-
-<table>
-    <tr>
-        <th>Course</th>
-        <th>Score</th>
-        <th>Unit</th>
-        <th>GP × Unit</th>
-        <th>Actions</th>
-    </tr>
-
-    {% for c in courses %}
-    <tr>
-        <td>{{ c.course_name }}</td>
-        <td>{{ c.score }}</td>
-        <td>{{ c.course_unit }}</td>
-        <td>{{ c.grade_point }}</td>
-        <td>
-            <a class="edit" href="{% url 'edit' c.id %}">Edit</a> |
-            <a class="delete" href="{% url 'delete' c.id %}">Delete</a>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
-
-<!-- GPA RESULT -->
-<div class="gpa-box">
-    GPA: {{ gpa }}
-</div>
-
-<!-- CLASSIFICATION -->
-{% if gpa >= 4.5 %}
-<p><b>First Class</b></p>
-{% elif gpa >= 3.5 %}
-<p><b>Second Class Upper</b></p>
-{% elif gpa >= 2.5 %}
-<p><b>Second Class Lower</b></p>
-{% else %}
-<p><b>Pass</b></p>
-{% endif %}
-
-<!-- PDF DOWNLOAD -->
-<a href="{% url 'download_pdf' %}" class="pdf-btn">
-    Download GPA PDF
-</a>
-<a href="{% url 'logout' %}" class="logout-btn">Logout</a>
 </body>
 </html>
